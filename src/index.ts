@@ -163,12 +163,26 @@ export class WebsiteUtilities<
     @property({type: func})
         onLoaded: () => void = NOOP
 
+    /**
+     * Callback triggered when a button has been clicked. Tracking can be
+     * prevented by resolving to "false".
+     * @param _event - Click event.
+     * @returns A promise resolving to "false" to prevent further handling.
+     */
     @property({type: func})
         onButtonClick = function(
             this: WebsiteUtilities, _event: Event
         ): Promise<false | undefined> {
             return Promise.resolve(undefined)
         }
+    /**
+     * Callback triggered when a section switch happens. Tracking can be
+     * prevented by resolving to "false".
+     * @param _sectionName - Name of the new section.
+     * @param _oldSectionName - Name of the previous section.
+     * @param _event - Event which triggered the switch.
+     * @returns A promise resolving to "false" to prevent further handling.
+     */
     @property({type: func})
         onSectionSwitch = function(
             this: WebsiteUtilities,
@@ -178,12 +192,24 @@ export class WebsiteUtilities<
         ): Promise<false | undefined> {
             return Promise.resolve(undefined)
         }
+    /**
+     * Callback triggered when a link has been clicked. Tracking can be
+     * prevented by resolving to "false".
+     * @param _event - Click event.
+     * @returns A promise resolving to "false" to prevent further handling.
+     */
     @property({type: func})
         onLinkClick = function(
             this: WebsiteUtilities, _event: Event
         ): Promise<false | undefined> {
             return Promise.resolve(undefined)
         }
+    /**
+     * Callback triggered before an item gets tracked. Tracking can be
+     * prevented by resolving to "false".
+     * @param _item - Item to track.
+     * @returns A promise resolving to "false" to prevent further handling.
+     */
     @property({type: func})
         onTrack = function(
             this: WebsiteUtilities, _item: TrackingItem
@@ -264,6 +290,12 @@ export class WebsiteUtilities<
         if (this.self.windowLoaded)
             this.startUpAnimationIsComplete = true
         else {
+            /**
+             * Handles window loading. On first load it removes the loading
+             * cover, enables scrolling, performs start up effects and triggers
+             * the "onLoaded" callback. Afterward it only marks start up as
+             * complete and switches to the location's section.
+             */
             const onLoaded = () => {
                 if (this.self.windowLoaded) {
                     this.startUpAnimationIsComplete = true
@@ -318,6 +350,10 @@ export class WebsiteUtilities<
             deregister()
     }
     // endregion
+    /**
+     * Grabs scroll to top buttons, priority navigations, the router outlet
+     * with its managed sections and the window loading cover.
+     */
     grabDomNodes(): void {
         this.scrollToTopButtonDomNodes = this.hostDomNode.querySelectorAll(
             this.options.selectors.scrollToTopButtons
@@ -413,6 +449,12 @@ export class WebsiteUtilities<
             }
         }
     }
+    /**
+     * Initializes priority navigations. Highlights the current section's
+     * items, moves overflowing items into an overflow menu (re-calculated on
+     * resize) and toggles the overflow menu on indicator clicks or closes it
+     * on outside clicks.
+     */
     initializePriorityNavigation() {
         const {selectors} = this.options
         const overflowIndicatorClassName =
@@ -427,6 +469,11 @@ export class WebsiteUtilities<
             ))
                 item.classList.add(selectors.activeNavigationItemClassName)
 
+        /**
+         * Moves copies of menu items wrapped into further lines (or of all
+         * items if too few would remain) into the overflow list, hides the
+         * originals and shows the overflow indicator accordingly.
+         */
         const setupOverflowMenu = () => {
             for (const menuDomNode of this.priorityNavigationDomNodes || []) {
                 const allMenuItemsDomNode: NodeListOf<HTMLElement> =
@@ -609,6 +656,10 @@ export class WebsiteUtilities<
 
         setupOverflowMenu()
     }
+    /**
+     * Adds styles assigning a view transition name to active navigation links
+     * to animate highlighter switches.
+     */
     addMenuHighlighterViewTransition() {
         if (!globalContext.document)
             return
@@ -626,6 +677,10 @@ export class WebsiteUtilities<
         globalContext.document.getElementsByTagName('head')[0]
             .appendChild(styleDomNode)
     }
+    /**
+     * Marks navigation items referring to given section as active.
+     * @param sectionName - Name of the section to highlight.
+     */
     activateNavigationItemHighlighters(sectionName: string) {
         const className = this.options.selectors.activeNavigationItemClassName
         for (const domNode of this.priorityNavigationDomNodes || []) {
@@ -638,6 +693,11 @@ export class WebsiteUtilities<
                 item.classList.add(className)
         }
     }
+    /**
+     * Switches navigation highlighters to given section using a view
+     * transition if supported.
+     * @param sectionName - Name of the section to highlight.
+     */
     triggerNavigationItemHighlighterSwitching(sectionName: string) {
         if (globalContext.document?.startViewTransition) {
             globalContext.document.startViewTransition(() => {
@@ -652,6 +712,12 @@ export class WebsiteUtilities<
     // endregion
     // region protected methods
     /// region event
+    /**
+     * Triggers the "onButtonClick" callback and tracks the click unless the
+     * callback resolves to "false".
+     * @param event - Click event.
+     * @returns A promise resolving when the click has been handled.
+     */
     async _onButtonClick(event: Event) {
         if (await this.onButtonClick(event) === false)
             return
@@ -678,6 +744,14 @@ export class WebsiteUtilities<
             userInteraction: true
         })
     }
+    /**
+     * Triggers the "onSectionSwitch" callback and tracks the section switch
+     * unless the callback resolves to "false".
+     * @param sectionName - Name of the new section.
+     * @param oldSectionName - Name of the previous section.
+     * @param event - Event which triggered the switch.
+     * @returns A promise resolving when the switch has been handled.
+     */
     async _onSectionSwitch(
         sectionName: string, oldSectionName: string, event?: Event
     ): Promise<void> {
@@ -700,6 +774,12 @@ export class WebsiteUtilities<
             userInteraction: false
         })
     }
+    /**
+     * Triggers the "onLinkClick" callback and tracks the click unless the
+     * callback resolves to "false".
+     * @param event - Click event.
+     * @returns A promise resolving when the click has been handled.
+     */
     async _onLinkClick(event: Event): Promise<void> {
         if (await this.onLinkClick(event) === false)
             return
@@ -725,6 +805,12 @@ export class WebsiteUtilities<
             userInteraction: true
         })
     }
+    /**
+     * Triggers the "onTrack" callback and pushes given item to the data layer
+     * if tracking is enabled unless the callback resolves to "false".
+     * @param item - Item to track.
+     * @returns A promise resolving when the item has been handled.
+     */
     async _onTrack(item: TrackingItem): Promise<void> {
         if (await this.onTrack(item) === false)
             return
@@ -740,10 +826,18 @@ export class WebsiteUtilities<
         this._finishScrollToTopButtonTransition()
 
         for (const domNode of this.scrollToTopButtonDomNodes ?? []) {
+            /**
+             * Removes the transition listeners registered on the current
+             * scroll to top button.
+             */
             const cancel = () => {
                 domNode.removeEventListener('transitionend', setSettledClass)
                 domNode.removeEventListener('transitioncancel', cancel)
             }
+            /**
+             * Marks the current scroll to top button as settled if the
+             * viewport is still on top and removes the transition listeners.
+             */
             const setSettledClass = () => {
                 if (this.viewportIsOnTop)
                     domNode.classList.add(

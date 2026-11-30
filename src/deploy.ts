@@ -33,6 +33,12 @@ export const PUBLIC_REPOSITORY_PATH =
 export const log =
     new Logger({name: 'website-utilities.deploy', level: 'info'})
 
+/**
+ * Runs given shell command synchronously via bash.
+ * @param command - Command to run.
+ * @param options - Additional child process options.
+ * @returns Command output.
+ */
 const run = (command: string, options = {}): string =>
     execSync(command, {encoding: 'utf-8', shell: '/bin/bash', ...options})
 

@@ -57,15 +57,15 @@ describe('WebsiteUtilities', (): void => {
         return domNode
     }
     /**
-     * Mocks the current vertical scroll position.
-     * @param position - Position to set.
-     */
-    /**
      * Replaces the logger's warn method to check expected warnings silently.
      * @returns Spy recording all warnings.
      */
     const spyOnWarnings = () =>
         jest.spyOn(log, 'warn').mockImplementation(() => Promise.resolve())
+    /**
+     * Mocks the current vertical scroll position.
+     * @param position - Position to set.
+     */
     const setScrollY = (position: number) => {
         Object.defineProperty(
             globalContext.window,
@@ -78,12 +78,23 @@ describe('WebsiteUtilities', (): void => {
         if (typeof globalContext.ResizeObserver === 'undefined')
             (globalContext as {ResizeObserver: unknown}).ResizeObserver =
                 class {
+                    /**
+                     * Registers given resize callback to be triggered
+                     * manually.
+                     * @param callback - Resize callback.
+                     */
                     constructor(callback: () => void) {
                         resizeObserverCallbacks.push(callback)
                     }
+                    /**
+                     * Does nothing.
+                     */
                     observe() {
                         // Nothing to do.
                     }
+                    /**
+                     * Does nothing.
+                     */
                     unobserve() {
                         // Nothing to do.
                     }
@@ -107,6 +118,10 @@ describe('WebsiteUtilities', (): void => {
         all instances.
     */
     test('loading and start up effects', async (): Promise<void> => {
+        /**
+         * Handles start up animation completion. Does nothing until it is
+         * replaced by the promise's resolver.
+         */
         let onComplete: () => void = () => {
             // Will be replaced.
         }
@@ -114,6 +129,10 @@ describe('WebsiteUtilities', (): void => {
             onComplete = resolve
         })
         let loaded = false
+        /**
+         * Handles section switches. Does nothing until it is replaced by a
+         * promise's resolver.
+         */
         let onSwitch: (name: string) => void = () => {
             // Will be replaced.
         }
@@ -383,6 +402,10 @@ describe('WebsiteUtilities', (): void => {
     test('section switching via hash', async (): Promise<void> => {
         globalContext.location?.replace('#about')
 
+        /**
+         * Handles section switches. Does nothing until it is replaced by a
+         * promise's resolver.
+         */
         let onSwitch: (name: string) => void = () => {
             // Will be replaced.
         }
@@ -551,6 +574,12 @@ describe('WebsiteUtilities', (): void => {
         expect(tracked).toStrictEqual(false)
     })
     describe('priority navigation', (): void => {
+        /**
+         * Creates priority navigation markup with given number of items and an
+         * overflow indicator.
+         * @param numberOfItems - Number of items to create.
+         * @returns Navigation markup.
+         */
         const navigation = (numberOfItems: number) =>
             '<nav class="wu-priority-navigation"><ul>' +
             Array.from({length: numberOfItems}, (_, index) =>
@@ -688,6 +717,12 @@ describe('WebsiteUtilities', (): void => {
         })
         test('highlighter switching', async (): Promise<void> => {
             const domNode = await create(navigation(3))
+            /**
+             * Determines whether the navigation item with given index is
+             * highlighted as active.
+             * @param index - Item index.
+             * @returns Indicator.
+             */
             const isActive = (index: number) => Boolean(
                 domNode.querySelector(`[href="#item-${String(index)}"]`)
                     ?.classList.contains('wu-priority-navigation__link--active')
