@@ -435,6 +435,34 @@ describe('WebsiteUtilities', (): void => {
 
         await expect(switched).resolves.toStrictEqual('home')
     })
+    test('unknown hash shows the default section', async (): Promise<void> => {
+        // E.g. an anchor of a heading within a section.
+        globalContext.location?.replace('#some-heading')
+
+        const domNode = await create(
+            '<div class="wu-router-outlet">' +
+            '<div data-website-utilities-section="home">home</div>' +
+            '<div data-website-utilities-section="about">about</div>' +
+            '</div>',
+            {sectionNames: {default: 'home', managed: ['home', 'about']}}
+        )
+
+        expect(domNode.currentSectionName).toStrictEqual('home')
+        expect(domNode.querySelector(
+            '[data-website-utilities-section="home"]'
+        )?.classList.contains('wu-section-active')).toStrictEqual(true)
+    })
+    test('re-rendering keeps scrolling enabled', async (): Promise<void> => {
+        const domNode = await create()
+        // NOTE: The window has already been loaded by a previous test.
+        expect(WebsiteUtilities.windowLoaded).toStrictEqual(true)
+
+        await domNode.render('test')
+
+        expect(domNode.parentElement?.classList.contains(
+            'wu-disable-scrolling'
+        )).toStrictEqual(false)
+    })
     test('section switch callback failure', async (): Promise<void> => {
         const warn = spyOnWarnings()
         const domNode = await create('', {tracking: true}, {

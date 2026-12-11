@@ -281,7 +281,9 @@ export class WebsiteUtilities<
         if (Object.keys(this.options).length === 0)
             this._extendOptions()
 
-        this.disableScrolling()
+        // NOTE: Scrolling is enabled again after the first window load only.
+        if (!this.self.windowLoaded)
+            this.disableScrolling()
 
         /*
             NOTE: Start up effects run only once per window. Instances
@@ -1036,9 +1038,12 @@ export class WebsiteUtilities<
         for (const domNode of Object.values(this.sectionDomNodes))
             domNode.classList.add('wu-section-inactive')
 
-        return this.switchSection(
-            sectionNameCandidate || this.currentSectionName
-        )
+        /*
+            NOTE: Unknown hashes (like anchors within a section) are ignored by
+            section switches, so the current section has to be activated
+            instead to not end up without any visible section.
+        */
+        return this.switchSection(this.currentSectionName)
     }
     /**
      * Removes class names from scroll-to-top buttons to stop running
