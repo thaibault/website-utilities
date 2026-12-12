@@ -22,9 +22,7 @@
     "url": "git+https://github.com/thaibault/website-utilities.git"
   },
   "type": "module",
-  "bin": {
-    "website-utilities": "dist/deploy.js"
-  },
+  "bin": "dist/deploy.js",
   "exports": {
     ".": "./dist/index.js",
     "./bundle": {
